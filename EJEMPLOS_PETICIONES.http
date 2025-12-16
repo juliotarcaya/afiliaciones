@@ -1,0 +1,158 @@
+### 🎯 Archivo de Ejemplos - Copia y Pega en REST Client, Postman o Thunder Client
+
+### PASO 1: Verificar que el servidor está funcionando
+GET http://localhost:3000
+
+### PASO 2: Registrar un nuevo usuario
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Juan Pérez",
+  "email": "juan@example.com",
+  "password": "password123"
+}
+
+### PASO 3: Hacer Login (obtendrás un token)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "juan@example.com",
+  "password": "password123"
+}
+
+### PASO 4: Obtener Perfil (RUTA PROTEGIDA)
+### ⚠️ IMPORTANTE: Reemplaza "TU_TOKEN_AQUI" con el token que recibiste del login
+GET http://localhost:3000/api/auth/profile
+Authorization: Bearer TU_TOKEN_AQUI
+
+###############################################
+# EJEMPLOS DE ERRORES (Para que veas cómo funcionan)
+###############################################
+
+### Error: Registro con email duplicado
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Juan Pérez",
+  "email": "juan@example.com",
+  "password": "password123"
+}
+
+### Error: Login con contraseña incorrecta
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "juan@example.com",
+  "password": "contraseña_incorrecta"
+}
+
+### Error: Login con email que no existe
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "noexiste@example.com",
+  "password": "password123"
+}
+
+### Error: Acceder a ruta protegida sin token
+GET http://localhost:3000/api/auth/profile
+
+### Error: Acceder a ruta protegida con token inválido
+GET http://localhost:3000/api/auth/profile
+Authorization: Bearer token_invalido
+
+### Error: Validación - Email inválido
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "email": "email-invalido",
+  "password": "password123"
+}
+
+### Error: Validación - Contraseña muy corta
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test",
+  "email": "test@example.com",
+  "password": "123"
+}
+
+### Error: Validación - Nombre vacío
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "test@example.com",
+  "password": "password123"
+}
+
+###############################################
+# RATE LIMITING (Protección contra ataques)
+###############################################
+
+### Si intentas hacer más de 5 registros/logins en 15 minutos
+### Recibirás un error 429 (Too Many Requests)
+
+### Intento 1
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrong"
+}
+
+### Intento 2
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrong"
+}
+
+### Intento 3
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrong"
+}
+
+### Intento 4
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrong"
+}
+
+### Intento 5
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrong"
+}
+
+### Intento 6 - Este será BLOQUEADO (429 Too Many Requests)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "wrong"
+}

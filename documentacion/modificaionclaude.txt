@@ -1,0 +1,68 @@
+- Proyecto: Sistema de gestión de fichas de afiliación del Partido Justicialista (PJ).
+- Objetivo: Cargar, validar y consultar fichas de afiliación respetando el instructivo oficial y las normativas electorales vigentes.
+- Entorno esperado: Deploy en AWS ( backend en EC2/Elastic Beanstalk y base de datos en RDS/Aurora).
+ Stack tecnológico
+
+- Lenguaje principal: Python.
+- Framework web/API: [indicar: Flask / FastAPI / Django].
+- Base de datos: MySQL en Amazon RDS/Aurora (región us-east-2).
+- ORM / acceso a datos: [SQLAlchemy / psycopg2 / otro].
+- Frontend: [HTML simple + JS, framework, o solo API si lo manejan otros clientes].
+- Campos obligatorios de la ficha (nombre, apellido, DNI, domicilio, clase es numerico de 4, fecha de nacimiento, distrito electoral, partido o departamento, cuartel o pedania, ciudad-pueblo  localidad, hijo de, y de, valle, numero.) y sus validaciones básicas (longitud, formato, unicidad). el campo numero es numero de 6,  DNi es numero y tiene 8 caracteres, tiene una tabla de nombre sección que contiene los departamento de de la ciudad de cordoba. una tabla distrito  que contiene todas las provincia de de argentina, una tabla de nombre circuitos que contiene los circuitos electorales de toda la provincia de cordoba. al ingresar un numero de dni busca una tabla que se llama padrón electoral y contiene a todos  los electores de la provincia de cordoba. y rellena los campos de: distrito sección o departamento, circuito, calle, barrio.
+
+- Pueden ser afiliado las persona que tienen 18 años cumplidos,situación legal, que no esten afiliados a otros partidos.  para ello debe consultar la pagina https://afiliados.pjn.gov.ar/consulta/nueva  y llevar como parámetros el sexo y el dni.
+
+ Estados posibles de una ficha ( "pendiente de enviar", "enviada", "rechazada", "anulada") y qué condiciones habilitan cada transición.
+
+# Flujo principal de uso
+
+- Alta de ficha:
+  - Recibe datos mínimos requeridos.
+  - Valida contra las reglas de negocio.
+  - Guarda en base de datos en estado inicial (ej. “pendiente de enviar”).
+- Revisión / validación:
+  - Permite actualizar estado a “enviada” o “rechazada” con motivos.
+- Consulta:
+  - Búsqueda por DNI, apellido, número de ficha, circuito, seccion o departamento, etc.
+- Auditoría:
+  - Registrar quién creó/modificó cada ficha y cuándo,.
+- Enviar fichas al tribunal electoral. Las mismas deben ser marcadas y cambiar el estado a enviada" debemos obtener un listado por fecha de envió o crear un nro de envió para conocer cuantas fichas se enviaron, en que fecha, quien las llevo.
+# Estándares de código y estilo
+
+- Seguir PEP8 para Python.
+- Nombres en inglés para entidades técnicas (`Affiliate`, `AffiliationForm`, `AffiliateService`) y en español solo para textos de interfaz.
+- Escribir tests unitarios para cada caso de validación de ficha.
+- No usar lógica “mágica” en controladores: la lógica de negocio debe estar en servicios.
+- Manejar errores con excepciones específicas de dominio (ej: `InvalidFichaDataError`, `DuplicateAffiliateError`).
+
+# Instrucciones para Claude Code
+
+- Antes de hacer cambios grandes,:
+  - Leer este `CLAUDE.md`.
+  - Resumir en 3–5 bullets qué entiende de las reglas de fichas.
+- Cuando te pida implementar una funcionalidad:
+  - Proponer primero un plan de archivos y funciones a crear/modificar.
+  - Limitar cambios a la parte del sistema relacionada con esa feature.
+- Siempre que agregues endpoints o lógica nueva:
+  - Incluir al menos un test.
+  - Mantener nombres coherentes con el dominio “fichas de afiliación PJ”.
+
+# Comandos útiles del proyecto
+
+- Crear entorno / instalar dependencias:
+  - `python -m venv .venv`
+  - `.\.venv\Scripts\activate` (Windows)
+  - `pip install -r requirements.txt`
+- Correr servidor:
+  - `python app.py` o `flask run` / `uvicorn main:app --reload` (ajustar según framework).
+- Correr tests:
+  - `pytest` o comando que uses.
+- Conexión a base de datos RDS:
+  - Variables de entorno: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
+  - Nunca hardcodear credenciales ni ponerlas en el repo.
+
+# Seguridad y datos sensibles
+
+- No incluir datos reales de afiliados en ejemplos de código ni fixtures de tests.
+- Respetar privacidad: cualquier exportación/listado debe poder filtrarse y paginarse.
+- No registrar en logs datos sensibles como DNI completos si no es estrictamente necesario.
